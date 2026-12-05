@@ -1,4 +1,6 @@
-﻿# xiaozhi_p4
+# xiaozhi_p4
+
+[![Award](https://img.shields.io/badge/Award-National_2nd_Prize-D97706.svg)](#) [![SoC](https://img.shields.io/badge/ESP--IDF-ESP32--P4_%7C_C6_%7C_S3-E7352C.svg)](#) [![GUI](https://img.shields.io/badge/GUI-LVGL_9_%2B_MCP-0A66C2.svg)](#)
 
 基于 **小智 AI** 框架的 **ESP32-P4** 语音主机工程：大模型语音交互 + MCP 设备控制 + LVGL 智能家居面板，并配套楼层从机（分布式 IoT）。
 
