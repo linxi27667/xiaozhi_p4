@@ -14,13 +14,13 @@ from io import BytesIO
 from volcenginesdkarkruntime import Ark
 
 # ============ 配置 ============
-ARK_API_KEY = "57f01057-1e3a-4f27-96d2-d2af44f2ecf9"
+ARK_API_KEY = os.environ.get("ARK_API_KEY", "")
 BASE_URL = "https://ark.cn-beijing.volces.com/api/v3"
 MODEL = "doubao-seedream-4-5-251128"  # Seedream 4.5 最新版
-OUT_DIR = r"E:\MCU\esp32\p4\xiaozhi-for-p4\tf_card_assets\xiaozhi_ui"
+OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tf_card_assets", "xiaozhi_ui")
 GEN_SIZE = "2K"  # 2K 高清
 
-client = Ark(base_url=BASE_URL, api_key=ARK_API_KEY)
+client = None
 
 
 def image_to_base64(image_path):
@@ -93,6 +93,10 @@ def generate_icon(name, filename, target_w, target_h, prompt, use_ref_image):
 
 
 def main():
+    global client
+    if not ARK_API_KEY:
+        raise RuntimeError("请先设置环境变量 ARK_API_KEY 后再运行本脚本")
+    client = Ark(base_url=BASE_URL, api_key=ARK_API_KEY)
     print(f"=== 豆包 Seedream 4.5 图标生成器 v3 (图生图模式) ===")
     print(f"模型: {MODEL}")
     print(f"生成尺寸: {GEN_SIZE}")

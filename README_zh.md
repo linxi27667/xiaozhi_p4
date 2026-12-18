@@ -2,6 +2,8 @@
 
 （中文 | [English](README.md) | [日本語](README_ja.md)）
 
+> **ESP32-P4 智能家居中控项目导航**：本仓库围绕 ESP32-P4 主机与三层 ESP32-S3 从机定制开发，仓库总体结构与构建说明见 [README.md](README.md)，融合架构与 FreeRTOS 任务实施总计划见 [docs/PLAN.md](docs/PLAN.md)，可行性评估见 [READ_DOC.md](READ_DOC.md)。以下保留上游小智 AI 框架通用说明。
+
 ## 介绍
 
 👉 [人类：给 AI 装摄像头 vs AI：当场发现主人三天没洗头【bilibili】](https://www.bilibili.com/video/BV1bpjgzKEhd/)

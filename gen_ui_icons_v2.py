@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 import os
 import math
 
-OUT_DIR = r"E:\MCU\esp32\p4\xiaozhi-for-p4\tf_card_assets\xiaozhi_ui"
+OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tf_card_assets", "xiaozhi_ui")
 SCALE = 8  # 先画 8 倍大,再缩回去,得到抗锯齿效果
 
 # 主题色

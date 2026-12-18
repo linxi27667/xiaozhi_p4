@@ -23,3 +23,13 @@ idf_py_stderr_output_*
 *.bin
 mmap_generate_*.h
 .clangd
+
+# PDF extraction, build logs & AI editor scratch
+tmp_pdf_render*/
+tmp_pdf_text*.txt
+*_log.txt
+.claude/
+.trae/
+.sisyphus/
+codex_export/
+

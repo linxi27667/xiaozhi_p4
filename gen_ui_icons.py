@@ -8,7 +8,7 @@ Xiaozhi UI 图标生成器 - 程序化绘制扁平矢量风格图标
 from PIL import Image, ImageDraw, ImageFilter
 import os
 
-OUT_DIR = r"E:\MCU\esp32\p4\xiaozhi-for-p4\tf_card_assets\xiaozhi_ui"
+OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tf_card_assets", "xiaozhi_ui")
 
 # 主题色
 COL_PRIMARY   = (47, 107, 255, 255)   # #2F6BFF

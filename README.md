@@ -52,12 +52,20 @@ flowchart LR
 
 ## 仓库结构
 
+本项目已清理临时构建/编辑器缓存并按毕业设计中期检查标准整理为清晰结构：
+
 | 路径 | 说明 |
 |------|------|
 | `main/` | 小智主程序：application、音频、显示、mcp_server、smart_home、boards |
-| `slave/` | 一/二/三楼从机工程 |
+| `shared/` | P4 主机与 S3 从机共享的二进制 IoT 线协议头文件（`mqtt_iot_protocol.h`） |
+| `slave/` | 一/二/三楼 ESP32-S3 从机工程（独立 ESP-IDF 工程） |
 | `partitions/` | v2 分区表（与 v1 OTA 不兼容） |
-| `docs/` / `READ_DOC.md` | P4 + LVGL 家居面板融合评估 |
+| `tf_card_assets/` | TF 卡智能家居界面图标、天气卡与静态资源包 |
+| `docs/PLAN.md` | P4 + LVGL 智能家居融合架构与 FreeRTOS 分层实施总计划 |
+| `READ_DOC.md` | P4 + LVGL 家居面板融合可行性评估与技术路线文档 |
+| `docs/` | 协议说明、UI 重构方案与赛题优化文档 |
+| `tests/` / `scripts/` / `tools/` | 单元测试、构建脚本与 MQTT 从机模拟调试工具 |
+| `PPT/` | 项目答辩讲稿、演示配图与汇报材料 |
 | `sdkconfig.defaults.esp32p4` | P4 默认配置 |
 | `README_zh.md` | 上游小智功能与硬件列表 |
 
@@ -76,5 +84,3 @@ idf.py build
 ```text
 origin → https://github.com/linxi27667/xiaozhi_p4.git
 ```
-
-本地常见路径：`E:\MCU\esp32\p4\xiaozhi-for-p4`

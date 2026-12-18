@@ -1,6 +1,6 @@
 # ESP32-P4 小智 + LVGL 智能家居融合项目实施计划
 
-> 文件名按当前需求写入 `PALN.md`。本文是后续真正编码实施的总计划，重点按 FreeRTOS 任务层架构拆分，保证小智聊天、智能家居 UI、IoT MQTT、TF 卡扩展和从机控制可以长期维护。
+> 本文档已由根目录整理归档至 `docs/PLAN.md`。本文是后续真正编码实施的总计划，重点按 FreeRTOS 任务层架构拆分，保证小智聊天、智能家居 UI、IoT MQTT、TF 卡扩展和从机控制可以长期维护。
 
 ## 1. 项目目标
 
@@ -22,7 +22,7 @@
 主项目路径：
 
 ```text
-E:\MCU\esp32\p4\xiaozhi-for-p4
+<repo-root>
 ```
 
 目标板：
@@ -927,7 +927,7 @@ TF 卡：
 现有可参考 MCP 代码路径：
 
 ```text
-E:\MCU\esp32\p4\mcp
+<legacy-mcp-dir>
 ```
 
 目录中包含：
@@ -1300,10 +1300,10 @@ SemaphoreHandle_t g_alarm_mutex;
 第一阶段可复制为模板并改名：
 
 ```text
-E:\MCU\esp32\p4\mcp\iot_mcp_tool.h
+<legacy-mcp-dir>/iot_mcp_tool.h
   -> main/smart_home/mcp/smart_home_mcp_tool.h
 
-E:\MCU\esp32\p4\mcp\iot_mcp_tool.cpp
+<legacy-mcp-dir>/iot_mcp_tool.cpp
   -> main/smart_home/mcp/smart_home_mcp_tool.cc
 ```
 

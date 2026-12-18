@@ -1,10 +1,10 @@
 # UI 重构实施计划
 
-> 本文档供 subagent 独立执行,无需重新理解项目。所有必要上下文都在本文档 + `.trae/rules/project_rules.md` 中。
+> 本文档供 subagent 独立执行,无需重新理解项目。所有必要上下文都在本文档 + `AGENTS.md` 与 `READ_DOC.md` 中。
 
 ## 0. 前置必读
 
-执行任何任务前,**必须先读** `.trae/rules/project_rules.md` 了解项目架构、网络栈约束、设备模型、MQTT 协议。
+执行任何任务前,**必须先读** `AGENTS.md` 与 `READ_DOC.md` 了解项目架构、网络栈约束、设备模型、MQTT 协议。
 
 ## 1. 不可破坏的红线
 

@@ -149,8 +149,8 @@ d mbox)
 Core  0 register dump:
 MEPC    : 0x4ff0bc70  RA      : 0x4ff0b810  SP      : 0x4ff361f0
 780
-..--- 0x4ff0bc70: panic_abort at E:/MCU/esp32/.espressif/v5.5.3/
+..--- 0x4ff0bc70: panic_abort at <IDF_PATH>/
 esp_system/panic.c:491
---- 0x4ff0b810: esp_vApplicationTickHook at E:/MCU/esp32/.espres
+--- 0x4ff0b810: esp_vApplicationTickHook at <IDF_PATH>/
 components/esp_system/freertos_hooks.c:31
 TP      : 0x4ff36410  T0      : 0x37363534  T1      : 0x7271706f

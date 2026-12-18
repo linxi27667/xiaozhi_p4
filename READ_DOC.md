@@ -22,7 +22,7 @@ ESP32-P4 Function EV Board 的性能足够完成该目标。项目当前已启�
 项目根目录：
 
 ```text
-E:\MCU\esp32\p4\xiaozhi-for-p4
+<repo-root>
 ```
 
 当前主项目配置中已经选择：
@@ -125,7 +125,7 @@ main/boards/esp-p4-function-ev-board/esp-p4-function-ev-board.cc
 旧项目路径：
 
 ```text
-E:\MCU\esp32\p4\xiaozhi-for-p4\lvgl_demo_v9
+<repo-root>/lvgl_demo_v9
 ```
 
 旧项目也使用 LVGL v9.4，方向与主项目一致。
@@ -176,7 +176,7 @@ lvgl_demo_v9/main/main.c
 从机路径：
 
 ```text
-E:\MCU\esp32\p4\xiaozhi-for-p4\slave
+<repo-root>/slave
 ```
 
 存在三个从机工程：
