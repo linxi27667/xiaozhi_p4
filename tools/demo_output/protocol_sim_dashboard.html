@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>xiaozhi_p4 二进制 MQTT 协议离线仿真与容错验收看板</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --ink: #0f172a;
+    --muted: #475569;
+    --teal: #0d9488;
+    --teal-soft: #ccfbf1;
+    --amber: #d97706;
+    --red: #dc2626;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1220px; margin: 0 auto; padding: 24px 20px 48px; }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+    color: #f8fafc;
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  header h1 { margin: 0 0 6px; font-size: 22px; letter-spacing: -0.01em; }
+  header p { margin: 0; color: #cbd5e1; font-size: 13.5px; }
+  .status-pill {
+    background: #10b981;
+    color: #052e16;
+    font-weight: 800;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+  }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .kpi .label { font-size: 12px; color: var(--muted); }
+  .kpi .val { font-size: 24px; font-weight: 800; color: var(--ink); margin-top: 4px; }
+  .kpi .sub { font-size: 11.5px; color: var(--teal); margin-top: 2px; font-weight: 600; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 16px;
+    border-left: 4px solid var(--teal);
+    padding-left: 10px;
+  }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab-btn, .chip {
+    border: 1px solid var(--border);
+    background: #f1f5f9;
+    color: var(--ink);
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab-btn.active, .chip.active {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: #ffffff;
+  }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td {
+    border-bottom: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #f8fafc; color: var(--muted); font-weight: 700; }
+  code {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    background: #f1f5f9;
+    padding: 2px 5px;
+    border-radius: 4px;
+    word-break: break-all;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .badge.ok { background: #dcfce7; color: #166534; }
+  .badge.fail { background: #fee2e2; color: #991b1b; }
+  .badge.muted { background: #e2e8f0; color: #334155; }
+  .inspector {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    overflow-x: auto;
+  }
+  .inspector .hl { color: #5eead4; font-weight: 700; }
+  footer {
+    margin-top: 24px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>ESP32-P4 × 3×ESP32-S3 二进制 MQTT 协议离线仿真看板</h1>
+      <p>完全离线可复现 · 对齐 shared/mqtt_iot_protocol.h (V2 73B / V3 95B) · 毕设第 6 章验收与答辩演示面板</p>
+    </div>
+    <div class="status-pill">PASS · 零外网 / 零 CDN</div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi">
+      <div class="label">1 小时三层总字节压缩</div>
+      <div class="val">-84.24%</div>
+      <div class="sub">54,984B vs 348,888B JSON</div>
+    </div>
+    <div class="kpi">
+      <div class="label">等效压缩倍率 (Compact)</div>
+      <div class="val">6.35×</div>
+      <div class="sub">共 3,552 帧 / 小时</div>
+    </div>
+    <div class="kpi">
+      <div class="label">全链路端到端场景</div>
+      <div class="val">8 / 8</div>
+      <div class="sub">发现/控制/闪烁/火警/雨锁/降级</div>
+    </div>
+    <div class="kpi">
+      <div class="label">畸形与越界流容错</div>
+      <div class="val">14 / 14</div>
+      <div class="sub">零崩溃 · 状态零污染</div>
+    </div>
+    <div class="kpi">
+      <div class="label">MCP 工具契约校验</div>
+      <div class="val">28 项</div>
+      <div class="sub">AI 可见 23 / 仅调试 5</div>
+    </div>
+    <div class="kpi">
+      <div class="label">心跳超时与火警响应</div>
+      <div class="val">60s / 1.5s</div>
+      <div class="sub">离线判据 60s · 火焰 3×500ms 即时上报</div>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>P4 中控 ↔ 三层 S3 从机拓扑与二进制帧流</h2>
+      <svg viewBox="0 0 540 285" width="100%" role="img" aria-label="P4 to 3xS3 Topology">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+          </marker>
+        </defs>
+        <rect x="14" y="88" width="142" height="110" rx="10" fill="#0f172a"/>
+        <text x="85" y="118" text-anchor="middle" fill="#5eead4" font-size="13" font-weight="700">ESP32-P4 中控</text>
+        <text x="85" y="138" text-anchor="middle" fill="#e2e8f0" font-size="10.5">LVGL + 小智 MCP</text>
+        <text x="85" y="156" text-anchor="middle" fill="#cbd5e1" font-size="10">15 设备模型 / 60s 超时</text>
+        <text x="85" y="174" text-anchor="middle" fill="#cbd5e1" font-size="10">250ms RGB 闪烁机</text>
+
+        <rect x="195" y="102" width="102" height="82" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+        <text x="246" y="134" text-anchor="middle" fill="#0f766e" font-size="12" font-weight="700">MQTT Bus</text>
+        <text x="246" y="152" text-anchor="middle" fill="#334155" font-size="10">cmd / resp /</text>
+        <text x="246" y="167" text-anchor="middle" fill="#334155" font-size="10">hb / sensor</text>
+
+        <line x1="156" y1="143" x2="193" y2="143" stroke="#0d9488" stroke-width="2" marker-end="url(#arr)" marker-start="url(#arr)"/>
+
+        <rect x="342" y="12" width="184" height="74" rx="9" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="354" y="34" fill="#0f172a" font-size="12" font-weight="700">1F S3 · 1F_Device</text>
+        <text x="354" y="52" fill="#475569" font-size="10.5">HB V2 (73B) · 大厅灯 + 大门(135°)</text>
+        <text x="354" y="69" fill="#0f766e" font-size="10">EMERGENCY 0x34 疏散全开</text>
+        <line x1="297" y1="120" x2="340" y2="49" stroke="#0d9488" stroke-width="1.8" marker-end="url(#arr)"/>
+
+        <rect x="342" y="104" width="184" height="78" rx="9" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+        <text x="354" y="126" fill="#0f172a" font-size="12" font-weight="700">2F S3 · 2F_Device (V3)</text>
+        <text x="354" y="144" fill="#475569" font-size="10.5">HB V3 (95B) · 3灯 3继电 3舵机</text>
+        <text x="354" y="162" fill="#0f766e" font-size="10">WS2812B 16B RGB + 12B 场景</text>
+        <line x1="297" y1="143" x2="340" y2="143" stroke="#0d9488" stroke-width="1.8" marker-end="url(#arr)"/>
+
+        <rect x="342" y="198" width="184" height="76" rx="9" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+        <text x="354" y="220" fill="#0f172a" font-size="12" font-weight="700">3F S3 · 3F_Device (安全)</text>
+        <text x="354" y="238" fill="#475569" font-size="10.5">HB V2 (73B) · 双天窗 + 晾衣杆</text>
+        <text x="354" y="256" fill="#b45309" font-size="10">火焰&gt;60%(3连) · 雨滴≤2640mV(2连)</text>
+        <line x1="297" y1="166" x2="340" y2="236" stroke="#0d9488" stroke-width="1.8" marker-end="url(#arr)"/>
+      </svg>
+    </div>
+
+    <div class="card">
+      <h2>二进制帧 vs 等价 Compact JSON 字节基准</h2>
+      <svg viewBox="0 0 560 332" width="100%" role="img" aria-label="Binary vs JSON bytes">
+        <g transform="translate(0,18)"><text x="0" y="13" fill="#0f172a" font-size="11.5" font-weight="600">command_unicast</text><rect x="145" y="1" width="38" height="12" rx="3" fill="#cbd5e1"/><text x="189" y="11" fill="#475569" font-size="10.5">55B JSON</text><rect x="145" y="16" width="8" height="12" rx="3" fill="#0d9488"/><text x="159" y="26" fill="#0f766e" font-size="10.5" font-weight="700">8B BIN (-85.45%)</text></g><g transform="translate(0,56)"><text x="0" y="13" fill="#0f172a" font-size="11.5" font-weight="600">sensor_report</text><rect x="145" y="1" width="44" height="12" rx="3" fill="#cbd5e1"/><text x="195" y="11" fill="#475569" font-size="10.5">64B JSON</text><rect x="145" y="16" width="8" height="12" rx="3" fill="#0d9488"/><text x="159" y="26" fill="#0f766e" font-size="10.5" font-weight="700">8B BIN (-87.5%)</text></g><g transform="translate(0,94)"><text x="0" y="13" fill="#0f172a" font-size="11.5" font-weight="600">scene_v3</text><rect x="145" y="1" width="40" height="12" rx="3" fill="#cbd5e1"/><text x="191" y="11" fill="#475569" font-size="10.5">59B JSON</text><rect x="145" y="16" width="8" height="12" rx="3" fill="#0d9488"/><text x="159" y="26" fill="#0f766e" font-size="10.5" font-weight="700">12B BIN (-79.66%)</text></g><g transform="translate(0,132)"><text x="0" y="13" fill="#0f172a" font-size="11.5" font-weight="600">rgb_light_v3</text><rect x="145" y="1" width="89" height="12" rx="3" fill="#cbd5e1"/><text x="240" y="11" fill="#475569" font-size="10.5">129B JSON</text><rect x="145" y="16" width="11" height="12" rx="3" fill="#0d9488"/><text x="162" y="26" fill="#0f766e" font-size="10.5" font-weight="700">16B BIN (-87.6%)</text></g><g transform="translate(0,170)"><text x="0" y="13" fill="#0f172a" font-size="11.5" font-weight="600">heartbeat_v1</text><rect x="145" y="1" width="53" height="12" rx="3" fill="#cbd5e1"/><text x="204" y="11" fill="#475569" font-size="10.5">77B JSON</text><rect x="145" y="16" width="11" height="12" rx="3" fill="#0d9488"/><text x="162" y="26" fill="#0f766e" font-size="10.5" font-weight="700">17B BIN (-77.92%)</text></g><g transform="translate(0,208)"><text x="0" y="13" fill="#0f172a" font-size="11.5" font-weight="600">announce_v2</text><rect x="145" y="1" width="55" height="12" rx="3" fill="#cbd5e1"/><text x="206" y="11" fill="#475569" font-size="10.5">80B JSON</text><rect x="145" y="16" width="19" height="12" rx="3" fill="#0d9488"/><text x="170" y="26" fill="#0f766e" font-size="10.5" font-weight="700">28B BIN (-65.0%)</text></g><g transform="translate(0,246)"><text x="0" y="13" fill="#0f172a" font-size="11.5" font-weight="600">heartbeat_v2</text><rect x="145" y="1" width="242" height="12" rx="3" fill="#cbd5e1"/><text x="393" y="11" fill="#475569" font-size="10.5">350B JSON</text><rect x="145" y="16" width="50" height="12" rx="3" fill="#0d9488"/><text x="201" y="26" fill="#0f766e" font-size="10.5" font-weight="700">73B BIN (-79.14%)</text></g><g transform="translate(0,284)"><text x="0" y="13" fill="#0f172a" font-size="11.5" font-weight="600">heartbeat_v3</text><rect x="145" y="1" width="340" height="12" rx="3" fill="#cbd5e1"/><text x="491" y="11" fill="#475569" font-size="10.5">491B JSON</text><rect x="145" y="16" width="65" height="12" rx="3" fill="#0d9488"/><text x="216" y="26" fill="#0f766e" font-size="10.5" font-weight="700">95B BIN (-80.65%)</text></g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>交互式二进制帧 Hex 与等价 JSON 对照检视器</h2>
+    <div class="tabs" id="frame-chips"><button class="chip active" data-idx="0">command_unicast (8B)</button><button class="chip" data-idx="1">sensor_report (8B)</button><button class="chip" data-idx="2">scene_v3 (12B)</button><button class="chip" data-idx="3">rgb_light_v3 (16B)</button><button class="chip" data-idx="4">heartbeat_v1 (17B)</button><button class="chip" data-idx="5">announce_v2 (28B)</button><button class="chip" data-idx="6">heartbeat_v2 (73B)</button><button class="chip" data-idx="7">heartbeat_v3 (95B)</button></div>
+    <div class="inspector" id="frame-inspector"></div>
+  </div>
+
+  <div class="card">
+    <h2>验证明细切换面板</h2>
+    <div class="tabs" id="detail-tabs">
+      <button class="tab-btn active" data-pane="pane-scenarios">端到端场景 (8/8)</button>
+      <button class="tab-btn" data-pane="pane-faults">畸形流容错矩阵 (14/14)</button>
+      <button class="tab-btn" data-pane="pane-sensor">3F 安全门限曲线</button>
+      <button class="tab-btn" data-pane="pane-mcp">MCP 工具契约 (28)</button>
+    </div>
+
+    <div class="tab-pane active" id="pane-scenarios">
+      <table>
+        <thead><tr><th>场景 ID</th><th>验证目标</th><th>状态</th><th>总线帧数</th><th>关键实测指标</th></tr></thead>
+        <tbody><tr><td><code>S1_discovery_and_heartbeat_v2_v3</code></td><td>三层发现、V2/V3 心跳汇聚与 MAC 映射</td><td><span class='badge ok'>PASS</span></td><td>7</td><td><code>{&quot;online_controllers&quot;: 3, &quot;hb_sizes_bytes&quot;: {&quot;1F&quot;: 73, &quot;2F&quot;: 95, &quot;3F&quot;: 73}, &quot;connected_devices&quot;: 15}</code></td></tr><tr><td><code>S2_actuator_servo_and_legacy_fan_redirect</code></td><td>单播控制、舵机机械限位与 2F 风扇历史索引纠偏</td><td><span class='badge ok'>PASS</span></td><td>16</td><td><code>{&quot;floor1_gate_angle&quot;: 135, &quot;floor2_fan_on&quot;: true, &quot;floor3_right_skylight_angle&quot;: 90}</code></td></tr><tr><td><code>S3_v3_rgb_and_p4_blink_fsm</code></td><td>2F V3 RGB 氛围灯与 P4 端 250ms 闪烁状态机</td><td><span class='badge ok'>PASS</span></td><td>28</td><td><code>{&quot;blink_brightness_sequence&quot;: [80, 0, 80, 0, 80, 0, 80], &quot;final_active&quot;: false, &quot;final_brightness&quot;: 80}</code></td></tr><tr><td><code>S4_scene_offline_queue_and_reconnect_flush</code></td><td>场景联动、断线入队缓存与重连自动补发</td><td><span class='badge ok'>PASS</span></td><td>26</td><td><code>{&quot;queued_scene&quot;: 3, &quot;2f_toilet_light_on&quot;: true, &quot;2f_rgb_brightness&quot;: 8, &quot;3f_balcony_light_on&quot;: false}</code></td></tr><tr><td><code>S5_3f_fire_adc_debounce_and_evacuation</code></td><td>3F 火焰三连消抖、即时心跳与全屋火警疏散联动</td><td><span class='badge ok'>PASS</span></td><td>33</td><td><code>{&quot;flame_mv&quot;: 800, &quot;fire_percent&quot;: 75, &quot;trigger_latency_ms&quot;: 1500, &quot;1f_gate_angle&quot;: 135, &quot;3f_skylights_deg&quot;: [90, 90]}</code></td></tr><tr><td><code>S6_3f_rain_retract_and_dual_hanger_lock</code></td><td>3F 雨滴两连触发、自动收衣与双端晾衣杆雨天闭锁</td><td><span class='badge ok'>PASS</span></td><td>35</td><td><code>{&quot;rain_mv&quot;: 1400, &quot;rain_threshold_mv&quot;: 2640, &quot;floor2_hanger_locked&quot;: true, &quot;floor3_hanger_locked&quot;: true}</code></td></tr><tr><td><code>S7_heartbeat_60s_timeout_and_recovery</code></td><td>60s 心跳超时断线降级与从机重连自愈</td><td><span class='badge ok'>PASS</span></td><td>13</td><td><code>{&quot;timeout_threshold_s&quot;: 60, &quot;3f_online_at_30s&quot;: true, &quot;3f_offline_at_61s&quot;: true, &quot;3f_recovered_on_reconnect&quot;: true}</code></td></tr><tr><td><code>S8_auto_mode_manual_override_guard</code></td><td>自动模式 60s 人工接管保护与防抖冷却窗口</td><td><span class='badge ok'>PASS</span></td><td>20</td><td><code>{&quot;manual_override_window_ms&quot;: 60000, &quot;cooldown_window_ms&quot;: 10000, &quot;floor2_respected_override&quot;: true, &quot;floor3_auto_retracted&quot;: true}</code></td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="tab-pane" id="pane-faults">
+      <table>
+        <thead><tr><th>用例</th><th>注入 Topic</th><th>长度</th><th>Hex 预览</th><th>预期防护</th><th>结果</th></tr></thead>
+        <tbody><tr><td><code>F01_empty_cmd</code></td><td><code>xiaozhi/iot/cmd/1</code></td><td>0B</td><td><code>(empty)</code></td><td>1F slave ignores 0B payload</td><td><span class='badge ok'>SURVIVED</span></td></tr><tr><td><code>F02_short_cmd_7b</code></td><td><code>xiaozhi/iot/cmd/2</code></td><td>7B</td><td><code>11 02 00 01 00 00 00</code></td><td>2F slave rejects &lt;8B command</td><td><span class='badge ok'>SURVIVED</span></td></tr><tr><td><code>F03_short_announce_27b</code></td><td><code>xiaozhi/iot/announce/A10000000001</code></td><td>27B</td><td><code>08 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01</code></td><td>P4 ignores &lt;28B announce</td><td><span class='badge ok'>SURVIVED</span></td></tr><tr><td><code>F04_short_hb_v1_16b</code></td><td><code>xiaozhi/iot/heartbeat/A10000000001</code></td><td>16B</td><td><code>04 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01</code></td><td>P4 rejects &lt;17B heartbeat</td><td><span class='badge ok'>SURVIVED</span></td></tr><tr><td><code>F05_short_hb_v2_72b</code></td><td><code>xiaozhi/iot/heartbeat/A30000000003</code></td><td>72B</td><td><code>04 02 03 00 00 00 00 00 00 00 00 00 00 00 00 00</code></td><td>P4 falls back safely on 72B payload</td><td><span class='badge ok'>SURVIVED</span></td></tr><tr><td><code>F06_v3_header_in_73b</code></td><td><code>xiaozhi/iot/heartbeat/A20000000002</code></td><td>73B</td><td><code>04 03 02 01 31 46 5F 44 65 76 69 63 65 00 00 00</code></td><td>P4 avoids OOB V3 parse when len==73B</td><td><span class='badge ok'>SURVIVED</span></td></tr><tr><td><code>F07_short_rgb_15b</code></td><td><code>xiaozhi/iot/cmd/2</code></td><td>15B</td><td><code>40 03 02 00 00 00 00 00 00 00 00 00 00 00 00</code></td><td>2F rejects 15B RGB without OOB</td><td><span class='badge ok'>SURVIVED</span></td></tr><tr><td><code>F08_short_scene_11b</code></td><td><code>xiaozhi/iot/cmd/broadcast</code></td><td>11B</td><td><code>41 03 07 01 00 00 00 00 00 00 00</code></td><td>Slaves ignore 11B truncated scene</td><td><span class='badge ok'>SURVIVED</span></td></tr><tr><td><code>F09_invalid_floor_0</code></td><td><code>xiaozhi/iot/announce/DEADBEEF0000</code></td><td>28B</td><td><code>08 00 10 01 42 61 64 46 6C 6F 6F 72 00 00 00 00</code></td><td>P4 rejects floor_id=0</td><td><span class='badge ok'>SURVIVED</span></td></tr><tr><td><code>F10_invalid_floor_99</code></td><td><code>xiaozhi/iot/sensor/A30000000003</code></td><td>8B</td><td><code>13 63 00 DC 05 00 00 00</code></td><td>P4 rejects floor_id=99</td><td><span class='badge ok'>SURVIVED</span></td></tr><tr><td><code>F11_unknown_opcode</code></td><td><code>xiaozhi/iot/cmd/1</code></td><td>8B</td><td><code>EE 01 00 01 00 00 00 00</code></td><td>1F ignores unknown opcode 0xEE</td><td><span class='badge ok'>SURVIVED</span></td></tr><tr><td><code>F12_servo_angle_250</code></td><td><code>xiaozhi/iot/cmd/1</code></td><td>8B</td><td><code>10 01 06 FA 00 00 00 00</code></td><td>1F rejects angle &gt; 180</td><td><span class='badge ok'>SURVIVED</span></td></tr><tr><td><code>F13_3f_skylight_45deg</code></td><td><code>xiaozhi/iot/cmd/3</code></td><td>8B</td><td><code>10 03 06 2D 00 00 00 00</code></td><td>3F rejects invalid skylight angle 45 deg</td><td><span class='badge ok'>SURVIVED</span></td></tr><tr><td><code>F14_non_ascii_garbage_name</code></td><td><code>xiaozhi/iot/announce/A10000000001</code></td><td>28B</td><td><code>08 01 10 01 FF FE FD 80 00 58 58 58 58 58 58 58</code></td><td>P4 decodes non-ASCII safely without exception</td><td><span class='badge ok'>SURVIVED</span></td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="tab-pane" id="pane-sensor">
+      <p style="font-size:13px;color:#475569;margin-top:0">
+        真实 3F 固件公式：<code>fire_percent = clamp(100 - flame_mv * 100 / 3100, 0, 100)</code>，
+        启动静默 <strong>3000 ms</strong> 后，连续 <strong>3</strong> 次超过 <strong>60%</strong>（≤ 1209 mV）触发火灾并立即上报心跳；
+        雨滴连续 <strong>2</strong> 次 ≤ <strong>2640 mV</strong> 触发收衣并激活 P4/3F 双端晾衣杆闭锁。
+      </p>
+      <svg viewBox="0 0 460 195" width="100%" style="max-width:560px" role="img" aria-label="Flame curve">
+        <line x1="46" y1="25" x2="46" y2="165" stroke="#94a3b8" stroke-width="1.5"/>
+        <line x1="46" y1="165" x2="420" y2="165" stroke="#94a3b8" stroke-width="1.5"/>
+        <line x1="46" y1="84" x2="420" y2="84" stroke="#dc2626" stroke-dasharray="5,4" stroke-width="1.5"/>
+        <text x="424" y="88" fill="#dc2626" font-size="10.5" font-weight="700">60% 门限</text>
+        <polyline fill="none" stroke="#0f172a" stroke-width="2.2" points="406,165 347,143 289,121 231,99 190,84 185,82 138,64 92,47 46,30"/>
+        <circle cx="406" cy="165" r="4" fill="#0d9488" stroke="#ffffff" stroke-width="1.5"/><circle cx="347" cy="143" r="4" fill="#0d9488" stroke="#ffffff" stroke-width="1.5"/><circle cx="289" cy="121" r="4" fill="#0d9488" stroke="#ffffff" stroke-width="1.5"/><circle cx="231" cy="99" r="4" fill="#0d9488" stroke="#ffffff" stroke-width="1.5"/><circle cx="190" cy="84" r="4" fill="#0d9488" stroke="#ffffff" stroke-width="1.5"/><circle cx="185" cy="82" r="4" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/><circle cx="138" cy="64" r="4" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/><circle cx="92" cy="47" r="4" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/><circle cx="46" cy="30" r="4" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
+        <text x="46" y="183" fill="#475569" font-size="10.5">0 mV (强火 100%)</text>
+        <text x="345" y="183" fill="#475569" font-size="10.5">3100 mV (常态 0%)</text>
+        <text x="10" y="34" fill="#475569" font-size="10">100%</text>
+        <text x="18" y="167" fill="#475569" font-size="10">0%</text>
+      </svg>
+    </div>
+
+    <div class="tab-pane" id="pane-mcp">
+      <table>
+        <thead><tr><th>MCP 工具名</th><th>模块域</th><th>可见性隔离</th></tr></thead>
+        <tbody><tr><td><code>self.iot.get_location</code></td><td>iot</td><td><span class='badge ok'>ai_visible</span></td></tr><tr><td><code>self.iot.get_status</code></td><td>iot</td><td><span class='badge ok'>ai_visible</span></td></tr><tr><td><code>self.iot.get_sensors</code></td><td>iot</td><td><span class='badge ok'>ai_visible</span></td></tr><tr><td><code>self.iot.discover</code></td><td>iot</td><td><span class='badge ok'>ai_visible</span></td></tr><tr><td><code>self.iot.set_gpio</code></td><td>iot</td><td><span class='badge muted'>user_only</span></td></tr><tr><td><code>self.iot.list_servos</code></td><td>iot</td><td><span class='badge muted'>user_only</span></td></tr><tr><td><code>self.iot.set_servo</code></td><td>iot</td><td><span class='badge muted'>user_only</span></td></tr><tr><td><code>self.iot.set_servo_power</code></td><td>iot</td><td><span class='badge ok'>ai_visible</span></td></tr><tr><td><code>self.iot.set_main_power</code></td><td>iot</td><td><span class='badge ok'>ai_visible</span></td></tr><tr><td><code>self.iot.set_all_main_power</code></td><td>iot</td><td><span class='badge ok'>ai_visible</span></td></tr><tr><td><code>self.iot.set_light</code></td><td>iot</td><td><span class='badge ok'>ai_visible</span></td></tr><tr><td><code>self.iot.set_rgb_light</code></td><td>iot</td><td><span class='badge ok'>ai_visible</span></td></tr><tr><td><code>self.iot.set_scene</code></td><td>iot</td><td><span class='badge ok'>ai_visible</span></td></tr><tr><td><code>self.iot.set_scene_by_id</code></td><td>iot</td><td><span class='badge muted'>user_only</span></td></tr><tr><td><code>self.iot.set_relay</code></td><td>iot</td><td><span class='badge ok'>ai_visible</span></td></tr><tr><td><code>self.iot.set_servo_by_index</code></td><td>iot</td><td><span class='badge muted'>user_only</span></td></tr><tr><td><code>self.iot.all_off</code></td><td>iot</td><td><span class='badge ok'>ai_visible</span></td></tr><tr><td><code>self.iot.all_on</code></td><td>iot</td><td><span class='badge ok'>ai_visible</span></td></tr><tr><td><code>self.iot.all_lights_off</code></td><td>iot</td><td><span class='badge ok'>ai_visible</span></td></tr><tr><td><code>self.iot.all_lights_on</code></td><td>iot</td><td><span class='badge ok'>ai_visible</span></td></tr><tr><td><code>self.face.list</code></td><td>face</td><td><span class='badge ok'>ai_visible</span></td></tr><tr><td><code>self.face.delete</code></td><td>face</td><td><span class='badge ok'>ai_visible</span></td></tr><tr><td><code>self.face.clear_all</code></td><td>face</td><td><span class='badge ok'>ai_visible</span></td></tr><tr><td><code>self.face.recognize</code></td><td>face</td><td><span class='badge ok'>ai_visible</span></td></tr><tr><td><code>self.face.capture</code></td><td>face</td><td><span class='badge ok'>ai_visible</span></td></tr><tr><td><code>self.face.register</code></td><td>face</td><td><span class='badge ok'>ai_visible</span></td></tr><tr><td><code>self.gesture.set_mode</code></td><td>gesture</td><td><span class='badge ok'>ai_visible</span></td></tr><tr><td><code>self.gesture.get_status</code></td><td>gesture</td><td><span class='badge ok'>ai_visible</span></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>
+    Schema: xiaozhi-p4-ch6-metrics/v1.1 · Offline Deterministic Host Simulation · Zero External CDN · Sanitized for Public Open Source
+  </footer>
+</div>
+
+<script>
+const FRAMES = [{"key": "command_unicast", "c_struct": "iot_command_packet_t", "label": "控制/ACK 命令帧 (8B)", "binary_bytes": 8, "json_compact_bytes": 55, "json_standard_bytes": 62, "saved_bytes_vs_compact": 47, "saving_pct_vs_compact": 85.45, "saving_pct_vs_standard": 87.1, "compression_ratio_compact": 6.88, "hex_sample": "10 01 06 87 00 00 00 00", "json_compact_sample": "{\"command\":16,\"device_id\":1,\"gpio_index\":6,\"value\":135}"}, {"key": "sensor_report", "c_struct": "iot_command_packet_t", "label": "传感器上报帧 16-bit LE (8B)", "binary_bytes": 8, "json_compact_bytes": 64, "json_standard_bytes": 71, "saved_bytes_vs_compact": 56, "saving_pct_vs_compact": 87.5, "saving_pct_vs_standard": 88.73, "compression_ratio_compact": 8.0, "hex_sample": "13 03 01 B0 09 00 00 00", "json_compact_sample": "{\"command\":19,\"device_id\":3,\"sensor_type\":1,\"sensor_value\":2480}"}, {"key": "scene_v3", "c_struct": "iot_scene_packet_t", "label": "V3 场景联动帧 (12B)", "binary_bytes": 12, "json_compact_bytes": 59, "json_standard_bytes": 66, "saved_bytes_vs_compact": 47, "saving_pct_vs_compact": 79.66, "saving_pct_vs_standard": 81.82, "compression_ratio_compact": 4.92, "hex_sample": "41 03 07 02 00 00 00 00 00 00 00 00", "json_compact_sample": "{\"command\":65,\"protocol_version\":3,\"scene_id\":7,\"source\":2}"}, {"key": "rgb_light_v3", "c_struct": "iot_rgb_light_packet_t", "label": "V3 RGB 氛围灯控制/ACK 帧 (16B)", "binary_bytes": 16, "json_compact_bytes": 129, "json_standard_bytes": 148, "saved_bytes_vs_compact": 113, "saving_pct_vs_compact": 87.6, "saving_pct_vs_standard": 89.19, "compression_ratio_compact": 8.06, "hex_sample": "40 03 02 00 FF BE 78 44 00 00 00 00 00 00 00 00", "json_compact_sample": "{\"command\":64,\"protocol_version\":3,\"device_id\":2,\"index\":0,\"red\":255,\"green\":190,\"blue\":120,\"brightness\":68,\"effect\":0,\"speed\":0}"}, {"key": "heartbeat_v1", "c_struct": "iot_heartbeat_packet_t", "label": "V1 兼容心跳帧 (17B)", "binary_bytes": 17, "json_compact_bytes": 77, "json_standard_bytes": 86, "saved_bytes_vs_compact": 60, "saving_pct_vs_compact": 77.92, "saving_pct_vs_standard": 80.23, "compression_ratio_compact": 4.53, "hex_sample": "04 01 00 01 41 31 30 30 30 30 30 30 30 30 30 31 00", "json_compact_sample": "{\"command\":4,\"device_id\":1,\"gpio_index\":0,\"value\":1,\"mac_str\":\"A10000000001\"}"}, {"key": "announce_v2", "c_struct": "iot_announce_v2_packet_t", "label": "V2 上线宣告帧 (28B)", "binary_bytes": 28, "json_compact_bytes": 80, "json_standard_bytes": 89, "saved_bytes_vs_compact": 52, "saving_pct_vs_compact": 65.0, "saving_pct_vs_standard": 68.54, "compression_ratio_compact": 2.86, "hex_sample": "08 02 10 01 32 46 5F 44 65 76 69 63 65 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00", "json_compact_sample": "{\"command\":8,\"device_id\":2,\"gpio_count\":16,\"online\":1,\"device_name\":\"2F_Device\"}"}, {"key": "heartbeat_v2", "c_struct": "iot_heartbeat_v2_packet_t", "label": "V2 全状态心跳帧 1F/3F (73B)", "binary_bytes": 73, "json_compact_bytes": 350, "json_standard_bytes": 395, "saved_bytes_vs_compact": 277, "saving_pct_vs_compact": 79.14, "saving_pct_vs_standard": 81.52, "compression_ratio_compact": 4.79, "hex_sample": "04 02 03 01 33 46 5F 44 65 76 69 63 65 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 41 33 30 30 30 30 30 30 30 30 30 33 00 01 00 03 02 01 00 00 00 00 00 04 00 00 CC 0B 86 0B 00 00 00 10 0E 00 00 01 00 00 00 00 00 00 00", "json_compact_sample": "{\"command\":4,\"protocol_version\":2,\"device_id\":3,\"device_status\":1,\"device_name\":\"3F_Device\",\"mac_str\":\"A30000000003\",\"light_count\":1,\"relay_count\":0,\"servo_count\":3,\"sensor_count\":2,\"lights\":[1,0,0],\"relays\":[0,0,0],\"servos\":[4,0,0],\"smoke_mv\":3020,\"rain_mv\":2950,\"fire_status\":0,\"rain_status\":0,\"help_status\":0,\"uptime_s\":3600,\"main_power_status\":1}"}, {"key": "heartbeat_v3", "c_struct": "iot_heartbeat_v3_packet_t", "label": "V3 含 RGB 扩展心跳帧 2F (95B)", "binary_bytes": 95, "json_compact_bytes": 491, "json_standard_bytes": 558, "saved_bytes_vs_compact": 396, "saving_pct_vs_compact": 80.65, "saving_pct_vs_standard": 82.97, "compression_ratio_compact": 5.17, "hex_sample": "04 03 02 01 32 46 5F 44 65 76 69 63 65 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 41 32 30 30 30 30 30 30 30 30 30 32 00 03 03 03 00 01 01 00 01 00 00 00 00 04 00 00 00 00 00 00 00 10 0E 00 00 01 00 00 00 00 00 00 00 01 01 00 FF 00 BE 00 78 00 44 00 00 00 07 00 00 00 00 00 00 00 00", "json_compact_sample": "{\"command\":4,\"protocol_version\":3,\"device_id\":2,\"device_status\":1,\"device_name\":\"2F_Device\",\"mac_str\":\"A20000000002\",\"light_count\":3,\"relay_count\":3,\"servo_count\":3,\"sensor_count\":0,\"lights\":[1,1,0],\"relays\":[1,0,0],\"servos\":[0,0,4],\"smoke_mv\":0,\"rain_mv\":0,\"fire_status\":0,\"rain_status\":0,\"help_status\":0,\"uptime_s\":3600,\"main_power_status\":1,\"rgb_count\":1,\"rgb_on\":[1,0],\"rgb_red\":[255,0],\"rgb_green\":[190,0],\"rgb_blue\":[120,0],\"rgb_brightness\":[68,0],\"rgb_effect\":[0,0],\"current_scene\":7}"}];
+function showFrame(idx) {
+  const f = FRAMES[idx];
+  const box = document.getElementById("frame-inspector");
+  box.innerHTML =
+    `<div class="hl">${f.label} — ${f.c_struct} (${f.binary_bytes}B vs ${f.json_compact_bytes}B JSON, 压缩 -${f.saving_pct_vs_compact}%, ${f.compression_ratio_compact}×)</div>` +
+    `<div style="margin-top:8px;color:#94a3b8">RAW BINARY HEX (Little-Endian Packed):</div>` +
+    `<div style="margin-top:4px;color:#f8fafc">${f.hex_sample}</div>` +
+    `<div style="margin-top:10px;color:#94a3b8">STRICTLY EQUIVALENT COMPACT JSON (${f.json_compact_bytes}B):</div>` +
+    `<div style="margin-top:4px;color:#fde68a">${f.json_compact_sample}</div>`;
+  document.querySelectorAll("#frame-chips .chip").forEach((el, i) => {
+    el.classList.toggle("active", i === idx);
+  });
+}
+document.querySelectorAll("#frame-chips .chip").forEach((btn) => {
+  btn.addEventListener("click", () => showFrame(Number(btn.dataset.idx)));
+});
+document.querySelectorAll("#detail-tabs .tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#detail-tabs .tab-btn").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.pane).classList.add("active");
+  });
+});
+showFrame(0);
+</script>
+</body>
+</html>

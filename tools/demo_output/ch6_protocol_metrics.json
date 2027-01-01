@@ -1,0 +1,700 @@
+{
+  "schema_version": "xiaozhi-p4-ch6-metrics/v1.1",
+  "project": "xiaozhi_p4",
+  "simulation_mode": "offline-deterministic-in-memory",
+  "broker_endpoint": "in-memory://xiaozhi-sim-bus",
+  "overall_status": "PASS",
+  "protocol_spec": {
+    "endianness": "little-endian-packed",
+    "versions": {
+      "v2": 2,
+      "v3": 3
+    },
+    "wire_sizes_bytes": {
+      "iot_command_packet_t": 8,
+      "iot_scene_packet_t": 12,
+      "iot_rgb_light_packet_t": 16,
+      "iot_heartbeat_packet_t": 17,
+      "iot_announce_v2_packet_t": 28,
+      "iot_heartbeat_v2_packet_t": 73,
+      "iot_heartbeat_v3_packet_t": 95
+    },
+    "heartbeat_interval_s": 30,
+    "heartbeat_timeout_s": 60,
+    "sensor_report_interval_s": 5,
+    "rgb_blink_tick_ms": 250,
+    "topics": [
+      "xiaozhi/iot/cmd/broadcast",
+      "xiaozhi/iot/cmd/{floor}",
+      "xiaozhi/iot/resp/{mac}",
+      "xiaozhi/iot/heartbeat/{mac}",
+      "xiaozhi/iot/announce/{mac}",
+      "xiaozhi/iot/sensor/{mac}",
+      "xiaozhi/iot/power/broadcast",
+      "xiaozhi/iot/power/{floor}"
+    ]
+  },
+  "payload_benchmark": {
+    "frames": [
+      {
+        "key": "command_unicast",
+        "c_struct": "iot_command_packet_t",
+        "label": "控制/ACK 命令帧 (8B)",
+        "binary_bytes": 8,
+        "json_compact_bytes": 55,
+        "json_standard_bytes": 62,
+        "saved_bytes_vs_compact": 47,
+        "saving_pct_vs_compact": 85.45,
+        "saving_pct_vs_standard": 87.1,
+        "compression_ratio_compact": 6.88,
+        "hex_sample": "10 01 06 87 00 00 00 00",
+        "json_compact_sample": "{\"command\":16,\"device_id\":1,\"gpio_index\":6,\"value\":135}"
+      },
+      {
+        "key": "sensor_report",
+        "c_struct": "iot_command_packet_t",
+        "label": "传感器上报帧 16-bit LE (8B)",
+        "binary_bytes": 8,
+        "json_compact_bytes": 64,
+        "json_standard_bytes": 71,
+        "saved_bytes_vs_compact": 56,
+        "saving_pct_vs_compact": 87.5,
+        "saving_pct_vs_standard": 88.73,
+        "compression_ratio_compact": 8.0,
+        "hex_sample": "13 03 01 B0 09 00 00 00",
+        "json_compact_sample": "{\"command\":19,\"device_id\":3,\"sensor_type\":1,\"sensor_value\":2480}"
+      },
+      {
+        "key": "scene_v3",
+        "c_struct": "iot_scene_packet_t",
+        "label": "V3 场景联动帧 (12B)",
+        "binary_bytes": 12,
+        "json_compact_bytes": 59,
+        "json_standard_bytes": 66,
+        "saved_bytes_vs_compact": 47,
+        "saving_pct_vs_compact": 79.66,
+        "saving_pct_vs_standard": 81.82,
+        "compression_ratio_compact": 4.92,
+        "hex_sample": "41 03 07 02 00 00 00 00 00 00 00 00",
+        "json_compact_sample": "{\"command\":65,\"protocol_version\":3,\"scene_id\":7,\"source\":2}"
+      },
+      {
+        "key": "rgb_light_v3",
+        "c_struct": "iot_rgb_light_packet_t",
+        "label": "V3 RGB 氛围灯控制/ACK 帧 (16B)",
+        "binary_bytes": 16,
+        "json_compact_bytes": 129,
+        "json_standard_bytes": 148,
+        "saved_bytes_vs_compact": 113,
+        "saving_pct_vs_compact": 87.6,
+        "saving_pct_vs_standard": 89.19,
+        "compression_ratio_compact": 8.06,
+        "hex_sample": "40 03 02 00 FF BE 78 44 00 00 00 00 00 00 00 00",
+        "json_compact_sample": "{\"command\":64,\"protocol_version\":3,\"device_id\":2,\"index\":0,\"red\":255,\"green\":190,\"blue\":120,\"brightness\":68,\"effect\":0,\"speed\":0}"
+      },
+      {
+        "key": "heartbeat_v1",
+        "c_struct": "iot_heartbeat_packet_t",
+        "label": "V1 兼容心跳帧 (17B)",
+        "binary_bytes": 17,
+        "json_compact_bytes": 77,
+        "json_standard_bytes": 86,
+        "saved_bytes_vs_compact": 60,
+        "saving_pct_vs_compact": 77.92,
+        "saving_pct_vs_standard": 80.23,
+        "compression_ratio_compact": 4.53,
+        "hex_sample": "04 01 00 01 41 31 30 30 30 30 30 30 30 30 30 31 00",
+        "json_compact_sample": "{\"command\":4,\"device_id\":1,\"gpio_index\":0,\"value\":1,\"mac_str\":\"A10000000001\"}"
+      },
+      {
+        "key": "announce_v2",
+        "c_struct": "iot_announce_v2_packet_t",
+        "label": "V2 上线宣告帧 (28B)",
+        "binary_bytes": 28,
+        "json_compact_bytes": 80,
+        "json_standard_bytes": 89,
+        "saved_bytes_vs_compact": 52,
+        "saving_pct_vs_compact": 65.0,
+        "saving_pct_vs_standard": 68.54,
+        "compression_ratio_compact": 2.86,
+        "hex_sample": "08 02 10 01 32 46 5F 44 65 76 69 63 65 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+        "json_compact_sample": "{\"command\":8,\"device_id\":2,\"gpio_count\":16,\"online\":1,\"device_name\":\"2F_Device\"}"
+      },
+      {
+        "key": "heartbeat_v2",
+        "c_struct": "iot_heartbeat_v2_packet_t",
+        "label": "V2 全状态心跳帧 1F/3F (73B)",
+        "binary_bytes": 73,
+        "json_compact_bytes": 350,
+        "json_standard_bytes": 395,
+        "saved_bytes_vs_compact": 277,
+        "saving_pct_vs_compact": 79.14,
+        "saving_pct_vs_standard": 81.52,
+        "compression_ratio_compact": 4.79,
+        "hex_sample": "04 02 03 01 33 46 5F 44 65 76 69 63 65 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 41 33 30 30 30 30 30 30 30 30 30 33 00 01 00 03 02 01 00 00 00 00 00 04 00 00 CC 0B 86 0B 00 00 00 10 0E 00 00 01 00 00 00 00 00 00 00",
+        "json_compact_sample": "{\"command\":4,\"protocol_version\":2,\"device_id\":3,\"device_status\":1,\"device_name\":\"3F_Device\",\"mac_str\":\"A30000000003\",\"light_count\":1,\"relay_count\":0,\"servo_count\":3,\"sensor_count\":2,\"lights\":[1,0,0],\"relays\":[0,0,0],\"servos\":[4,0,0],\"smoke_mv\":3020,\"rain_mv\":2950,\"fire_status\":0,\"rain_status\":0,\"help_status\":0,\"uptime_s\":3600,\"main_power_status\":1}"
+      },
+      {
+        "key": "heartbeat_v3",
+        "c_struct": "iot_heartbeat_v3_packet_t",
+        "label": "V3 含 RGB 扩展心跳帧 2F (95B)",
+        "binary_bytes": 95,
+        "json_compact_bytes": 491,
+        "json_standard_bytes": 558,
+        "saved_bytes_vs_compact": 396,
+        "saving_pct_vs_compact": 80.65,
+        "saving_pct_vs_standard": 82.97,
+        "compression_ratio_compact": 5.17,
+        "hex_sample": "04 03 02 01 32 46 5F 44 65 76 69 63 65 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 41 32 30 30 30 30 30 30 30 30 30 32 00 03 03 03 00 01 01 00 01 00 00 00 00 04 00 00 00 00 00 00 00 10 0E 00 00 01 00 00 00 00 00 00 00 01 01 00 FF 00 BE 00 78 00 44 00 00 00 07 00 00 00 00 00 00 00 00",
+        "json_compact_sample": "{\"command\":4,\"protocol_version\":3,\"device_id\":2,\"device_status\":1,\"device_name\":\"2F_Device\",\"mac_str\":\"A20000000002\",\"light_count\":3,\"relay_count\":3,\"servo_count\":3,\"sensor_count\":0,\"lights\":[1,1,0],\"relays\":[1,0,0],\"servos\":[0,0,4],\"smoke_mv\":0,\"rain_mv\":0,\"fire_status\":0,\"rain_status\":0,\"help_status\":0,\"uptime_s\":3600,\"main_power_status\":1,\"rgb_count\":1,\"rgb_on\":[1,0],\"rgb_red\":[255,0],\"rgb_green\":[190,0],\"rgb_blue\":[120,0],\"rgb_brightness\":[68,0],\"rgb_effect\":[0,0],\"current_scene\":7}"
+      }
+    ],
+    "hourly_session_model": {
+      "description": "3-floor 1-hour cadence (30s HB x3, 5s 3F sensors x4, 120 cmds+ACK, 30 RGB+ACK, 12 scenes)",
+      "frame_counts": {
+        "heartbeat_v2": 240,
+        "heartbeat_v3": 120,
+        "sensor_report": 2880,
+        "command_unicast": 240,
+        "rgb_light_v3": 60,
+        "scene_v3": 12
+      },
+      "total_frames": 3552,
+      "binary_total_bytes": 54984,
+      "json_compact_total_bytes": 348888,
+      "json_standard_total_bytes": 390792,
+      "saved_bytes_vs_compact": 293904,
+      "saving_pct_vs_compact": 84.24,
+      "saving_pct_vs_standard": 85.93,
+      "compression_ratio_compact": 6.35
+    }
+  },
+  "scenarios": {
+    "total": 8,
+    "passed": 8,
+    "items": [
+      {
+        "id": "S1_discovery_and_heartbeat_v2_v3",
+        "title": "三层发现、V2/V3 心跳汇聚与 MAC 映射",
+        "passed": true,
+        "frames_exchanged": 7,
+        "metrics": {
+          "online_controllers": 3,
+          "hb_sizes_bytes": {
+            "1F": 73,
+            "2F": 95,
+            "3F": 73
+          },
+          "connected_devices": 15
+        }
+      },
+      {
+        "id": "S2_actuator_servo_and_legacy_fan_redirect",
+        "title": "单播控制、舵机机械限位与 2F 风扇历史索引纠偏",
+        "passed": true,
+        "frames_exchanged": 16,
+        "metrics": {
+          "floor1_gate_angle": 135,
+          "floor2_fan_on": true,
+          "floor3_right_skylight_angle": 90
+        }
+      },
+      {
+        "id": "S3_v3_rgb_and_p4_blink_fsm",
+        "title": "2F V3 RGB 氛围灯与 P4 端 250ms 闪烁状态机",
+        "passed": true,
+        "frames_exchanged": 28,
+        "metrics": {
+          "blink_brightness_sequence": [
+            80,
+            0,
+            80,
+            0,
+            80,
+            0,
+            80
+          ],
+          "final_active": false,
+          "final_brightness": 80
+        }
+      },
+      {
+        "id": "S4_scene_offline_queue_and_reconnect_flush",
+        "title": "场景联动、断线入队缓存与重连自动补发",
+        "passed": true,
+        "frames_exchanged": 26,
+        "metrics": {
+          "queued_scene": 3,
+          "2f_toilet_light_on": true,
+          "2f_rgb_brightness": 8,
+          "3f_balcony_light_on": false
+        }
+      },
+      {
+        "id": "S5_3f_fire_adc_debounce_and_evacuation",
+        "title": "3F 火焰三连消抖、即时心跳与全屋火警疏散联动",
+        "passed": true,
+        "frames_exchanged": 33,
+        "metrics": {
+          "flame_mv": 800,
+          "fire_percent": 75,
+          "trigger_latency_ms": 1500,
+          "1f_gate_angle": 135,
+          "3f_skylights_deg": [
+            90,
+            90
+          ]
+        }
+      },
+      {
+        "id": "S6_3f_rain_retract_and_dual_hanger_lock",
+        "title": "3F 雨滴两连触发、自动收衣与双端晾衣杆雨天闭锁",
+        "passed": true,
+        "frames_exchanged": 35,
+        "metrics": {
+          "rain_mv": 1400,
+          "rain_threshold_mv": 2640,
+          "floor2_hanger_locked": true,
+          "floor3_hanger_locked": true
+        }
+      },
+      {
+        "id": "S7_heartbeat_60s_timeout_and_recovery",
+        "title": "60s 心跳超时断线降级与从机重连自愈",
+        "passed": true,
+        "frames_exchanged": 13,
+        "metrics": {
+          "timeout_threshold_s": 60,
+          "3f_online_at_30s": true,
+          "3f_offline_at_61s": true,
+          "3f_recovered_on_reconnect": true
+        }
+      },
+      {
+        "id": "S8_auto_mode_manual_override_guard",
+        "title": "自动模式 60s 人工接管保护与防抖冷却窗口",
+        "passed": true,
+        "frames_exchanged": 20,
+        "metrics": {
+          "manual_override_window_ms": 60000,
+          "cooldown_window_ms": 10000,
+          "floor2_respected_override": true,
+          "floor3_auto_retracted": true
+        }
+      }
+    ]
+  },
+  "fault_injection": {
+    "total": 14,
+    "passed": 14,
+    "items": [
+      {
+        "id": "F01_empty_cmd",
+        "topic": "xiaozhi/iot/cmd/1",
+        "length_bytes": 0,
+        "hex_preview": "(empty)",
+        "expected_guard": "1F slave ignores 0B payload",
+        "survived_no_crash": true,
+        "state_preserved": true,
+        "guard_counter_delta": 1,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "id": "F02_short_cmd_7b",
+        "topic": "xiaozhi/iot/cmd/2",
+        "length_bytes": 7,
+        "hex_preview": "11 02 00 01 00 00 00",
+        "expected_guard": "2F slave rejects <8B command",
+        "survived_no_crash": true,
+        "state_preserved": true,
+        "guard_counter_delta": 1,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "id": "F03_short_announce_27b",
+        "topic": "xiaozhi/iot/announce/A10000000001",
+        "length_bytes": 27,
+        "hex_preview": "08 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01",
+        "expected_guard": "P4 ignores <28B announce",
+        "survived_no_crash": true,
+        "state_preserved": true,
+        "guard_counter_delta": 1,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "id": "F04_short_hb_v1_16b",
+        "topic": "xiaozhi/iot/heartbeat/A10000000001",
+        "length_bytes": 16,
+        "hex_preview": "04 01 01 01 01 01 01 01 01 01 01 01 01 01 01 01",
+        "expected_guard": "P4 rejects <17B heartbeat",
+        "survived_no_crash": true,
+        "state_preserved": true,
+        "guard_counter_delta": 1,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "id": "F05_short_hb_v2_72b",
+        "topic": "xiaozhi/iot/heartbeat/A30000000003",
+        "length_bytes": 72,
+        "hex_preview": "04 02 03 00 00 00 00 00 00 00 00 00 00 00 00 00",
+        "expected_guard": "P4 falls back safely on 72B payload",
+        "survived_no_crash": true,
+        "state_preserved": true,
+        "guard_counter_delta": 0,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "id": "F06_v3_header_in_73b",
+        "topic": "xiaozhi/iot/heartbeat/A20000000002",
+        "length_bytes": 73,
+        "hex_preview": "04 03 02 01 31 46 5F 44 65 76 69 63 65 00 00 00",
+        "expected_guard": "P4 avoids OOB V3 parse when len==73B",
+        "survived_no_crash": true,
+        "state_preserved": true,
+        "guard_counter_delta": 0,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "id": "F07_short_rgb_15b",
+        "topic": "xiaozhi/iot/cmd/2",
+        "length_bytes": 15,
+        "hex_preview": "40 03 02 00 00 00 00 00 00 00 00 00 00 00 00",
+        "expected_guard": "2F rejects 15B RGB without OOB",
+        "survived_no_crash": true,
+        "state_preserved": true,
+        "guard_counter_delta": 1,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "id": "F08_short_scene_11b",
+        "topic": "xiaozhi/iot/cmd/broadcast",
+        "length_bytes": 11,
+        "hex_preview": "41 03 07 01 00 00 00 00 00 00 00",
+        "expected_guard": "Slaves ignore 11B truncated scene",
+        "survived_no_crash": true,
+        "state_preserved": true,
+        "guard_counter_delta": 3,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "id": "F09_invalid_floor_0",
+        "topic": "xiaozhi/iot/announce/DEADBEEF0000",
+        "length_bytes": 28,
+        "hex_preview": "08 00 10 01 42 61 64 46 6C 6F 6F 72 00 00 00 00",
+        "expected_guard": "P4 rejects floor_id=0",
+        "survived_no_crash": true,
+        "state_preserved": true,
+        "guard_counter_delta": 1,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "id": "F10_invalid_floor_99",
+        "topic": "xiaozhi/iot/sensor/A30000000003",
+        "length_bytes": 8,
+        "hex_preview": "13 63 00 DC 05 00 00 00",
+        "expected_guard": "P4 rejects floor_id=99",
+        "survived_no_crash": true,
+        "state_preserved": true,
+        "guard_counter_delta": 1,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "id": "F11_unknown_opcode",
+        "topic": "xiaozhi/iot/cmd/1",
+        "length_bytes": 8,
+        "hex_preview": "EE 01 00 01 00 00 00 00",
+        "expected_guard": "1F ignores unknown opcode 0xEE",
+        "survived_no_crash": true,
+        "state_preserved": true,
+        "guard_counter_delta": 1,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "id": "F12_servo_angle_250",
+        "topic": "xiaozhi/iot/cmd/1",
+        "length_bytes": 8,
+        "hex_preview": "10 01 06 FA 00 00 00 00",
+        "expected_guard": "1F rejects angle > 180",
+        "survived_no_crash": true,
+        "state_preserved": true,
+        "guard_counter_delta": 1,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "id": "F13_3f_skylight_45deg",
+        "topic": "xiaozhi/iot/cmd/3",
+        "length_bytes": 8,
+        "hex_preview": "10 03 06 2D 00 00 00 00",
+        "expected_guard": "3F rejects invalid skylight angle 45 deg",
+        "survived_no_crash": true,
+        "state_preserved": true,
+        "guard_counter_delta": 1,
+        "passed": true,
+        "error": ""
+      },
+      {
+        "id": "F14_non_ascii_garbage_name",
+        "topic": "xiaozhi/iot/announce/A10000000001",
+        "length_bytes": 28,
+        "hex_preview": "08 01 10 01 FF FE FD 80 00 58 58 58 58 58 58 58",
+        "expected_guard": "P4 decodes non-ASCII safely without exception",
+        "survived_no_crash": true,
+        "state_preserved": true,
+        "guard_counter_delta": 0,
+        "passed": true,
+        "error": ""
+      }
+    ]
+  },
+  "sensor_threshold_model": {
+    "adc_full_scale_mv": 3100,
+    "sample_interval_ms": 500,
+    "fire_threshold_percent": 60,
+    "fire_trigger_count": 3,
+    "fire_startup_ignore_ms": 3000,
+    "rain_threshold_light_mv": 2640,
+    "rain_trigger_count": 2,
+    "flame_curve": [
+      {
+        "voltage_mv": 3100,
+        "fire_percent": 0,
+        "exceeds_threshold": false
+      },
+      {
+        "voltage_mv": 2600,
+        "fire_percent": 17,
+        "exceeds_threshold": false
+      },
+      {
+        "voltage_mv": 2100,
+        "fire_percent": 33,
+        "exceeds_threshold": false
+      },
+      {
+        "voltage_mv": 1600,
+        "fire_percent": 49,
+        "exceeds_threshold": false
+      },
+      {
+        "voltage_mv": 1240,
+        "fire_percent": 60,
+        "exceeds_threshold": false
+      },
+      {
+        "voltage_mv": 1200,
+        "fire_percent": 62,
+        "exceeds_threshold": true
+      },
+      {
+        "voltage_mv": 800,
+        "fire_percent": 75,
+        "exceeds_threshold": true
+      },
+      {
+        "voltage_mv": 400,
+        "fire_percent": 88,
+        "exceeds_threshold": true
+      },
+      {
+        "voltage_mv": 0,
+        "fire_percent": 100,
+        "exceeds_threshold": true
+      }
+    ]
+  },
+  "source_contract_audit": {
+    "all_passed": true,
+    "checks": [
+      {
+        "check": "header_iot_command_enum_parity",
+        "passed": true,
+        "detail": "C header=21 opcodes, Python=21 opcodes"
+      },
+      {
+        "check": "header_protocol_constants_parity",
+        "passed": true,
+        "detail": "all 6 constants matched"
+      },
+      {
+        "check": "sensor_config_thresholds_parity",
+        "passed": true,
+        "detail": "all 7 3F ADC thresholds matched"
+      },
+      {
+        "check": "mcp_ai_visible_vs_user_only_isolation",
+        "passed": true,
+        "detail": "total=28 tools (ai_visible=23, user_only=5)"
+      }
+    ],
+    "mcp_tools": [
+      {
+        "domain": "iot",
+        "name": "self.iot.get_location",
+        "visibility": "ai_visible"
+      },
+      {
+        "domain": "iot",
+        "name": "self.iot.get_status",
+        "visibility": "ai_visible"
+      },
+      {
+        "domain": "iot",
+        "name": "self.iot.get_sensors",
+        "visibility": "ai_visible"
+      },
+      {
+        "domain": "iot",
+        "name": "self.iot.discover",
+        "visibility": "ai_visible"
+      },
+      {
+        "domain": "iot",
+        "name": "self.iot.set_gpio",
+        "visibility": "user_only"
+      },
+      {
+        "domain": "iot",
+        "name": "self.iot.list_servos",
+        "visibility": "user_only"
+      },
+      {
+        "domain": "iot",
+        "name": "self.iot.set_servo",
+        "visibility": "user_only"
+      },
+      {
+        "domain": "iot",
+        "name": "self.iot.set_servo_power",
+        "visibility": "ai_visible"
+      },
+      {
+        "domain": "iot",
+        "name": "self.iot.set_main_power",
+        "visibility": "ai_visible"
+      },
+      {
+        "domain": "iot",
+        "name": "self.iot.set_all_main_power",
+        "visibility": "ai_visible"
+      },
+      {
+        "domain": "iot",
+        "name": "self.iot.set_light",
+        "visibility": "ai_visible"
+      },
+      {
+        "domain": "iot",
+        "name": "self.iot.set_rgb_light",
+        "visibility": "ai_visible"
+      },
+      {
+        "domain": "iot",
+        "name": "self.iot.set_scene",
+        "visibility": "ai_visible"
+      },
+      {
+        "domain": "iot",
+        "name": "self.iot.set_scene_by_id",
+        "visibility": "user_only"
+      },
+      {
+        "domain": "iot",
+        "name": "self.iot.set_relay",
+        "visibility": "ai_visible"
+      },
+      {
+        "domain": "iot",
+        "name": "self.iot.set_servo_by_index",
+        "visibility": "user_only"
+      },
+      {
+        "domain": "iot",
+        "name": "self.iot.all_off",
+        "visibility": "ai_visible"
+      },
+      {
+        "domain": "iot",
+        "name": "self.iot.all_on",
+        "visibility": "ai_visible"
+      },
+      {
+        "domain": "iot",
+        "name": "self.iot.all_lights_off",
+        "visibility": "ai_visible"
+      },
+      {
+        "domain": "iot",
+        "name": "self.iot.all_lights_on",
+        "visibility": "ai_visible"
+      },
+      {
+        "domain": "face",
+        "name": "self.face.list",
+        "visibility": "ai_visible"
+      },
+      {
+        "domain": "face",
+        "name": "self.face.delete",
+        "visibility": "ai_visible"
+      },
+      {
+        "domain": "face",
+        "name": "self.face.clear_all",
+        "visibility": "ai_visible"
+      },
+      {
+        "domain": "face",
+        "name": "self.face.recognize",
+        "visibility": "ai_visible"
+      },
+      {
+        "domain": "face",
+        "name": "self.face.capture",
+        "visibility": "ai_visible"
+      },
+      {
+        "domain": "face",
+        "name": "self.face.register",
+        "visibility": "ai_visible"
+      },
+      {
+        "domain": "gesture",
+        "name": "self.gesture.set_mode",
+        "visibility": "ai_visible"
+      },
+      {
+        "domain": "gesture",
+        "name": "self.gesture.get_status",
+        "visibility": "ai_visible"
+      }
+    ],
+    "mcp_summary": {
+      "total": 28,
+      "ai_visible": 23,
+      "user_only": 5,
+      "domains": {
+        "iot": 20,
+        "face": 6,
+        "gesture": 2
+      }
+    }
+  },
+  "sanitization": {
+    "offline_zero_network": true,
+    "contains_public_ip": false,
+    "contains_credentials": false,
+    "contains_local_paths": false
+  }
+}
