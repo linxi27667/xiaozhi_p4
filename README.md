@@ -1,6 +1,6 @@
 # xiaozhi_p4
 
-[![Award](https://img.shields.io/badge/Award-National_2nd_Prize-D97706.svg)](#) [![SoC](https://img.shields.io/badge/ESP--IDF-ESP32--P4_%7C_C6_%7C_S3-E7352C.svg)](#) [![GUI](https://img.shields.io/badge/GUI-LVGL_9_%2B_MCP-0A66C2.svg)](#)
+[![Release](https://img.shields.io/badge/Release-v1.0.0-2E8B57.svg)](#) [![Award](https://img.shields.io/badge/Award-National_2nd_Prize-D97706.svg)](#) [![SoC](https://img.shields.io/badge/ESP--IDF-ESP32--P4_%7C_C6_%7C_S3-E7352C.svg)](#) [![GUI](https://img.shields.io/badge/GUI-LVGL_9_%2B_MCP-0A66C2.svg)](#) [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 基于 **小智 AI** 框架的 **ESP32-P4** 语音主机工程：大模型语音交互 + MCP 设备控制 + LVGL 智能家居面板，并配套楼层从机（分布式 IoT）。
 
@@ -78,6 +78,12 @@ flowchart LR
 idf.py set-target esp32p4
 idf.py build
 ```
+
+## 里程碑说明（v1.0.0）
+
+- **主机形态**：ESP32-P4 Function-EV-Board + 1024×600 MIPI 触控屏，融合小智 AI 语音对话、MCP 工具调用与 LVGL 9 智能家居中控面板。
+- **分布式从机**：`slave/` 下包含一/二/三楼 ESP32-S3 独立从机工程，与主机共享 `shared/mqtt_iot_protocol.h` 线协议；烧录从机前请先在各楼层 `main/APP/Src/app_wifi.c` 配置现场 Wi-Fi 凭证。
+- **开源许可**：[MIT License](LICENSE)。
 
 ## 远程
 
